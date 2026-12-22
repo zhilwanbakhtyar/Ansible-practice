@@ -1,0 +1,8 @@
+---
+# Variables for all hosts in the "lab" group
+#site_title: "My Ansible Lab"
+site_message: "This page was generated from a template (new add to test diff)."
+nginx_port: 80
+
+# Real value is encrypted in vault.yml
+app_api_token: "{{ vault_app_api_token }}"

@@ -59,8 +59,29 @@
   ansible.builtin.command: nginx -t
   register: nginx_test            # variable name is your choice
   changed_when: false             # read-only check: never report "changed"
+  check_mode: false               # read-only, so run it even during --check, since by default command module is skipped in check mode
 
 # Print what nginx -t said (nginx writes this to stderr, not stdout)
 - name: Show nginx config test result
   ansible.builtin.debug:
     var: nginx_test.stderr
+
+
+  # Create a folder for the app's config, readable only by root
+- name: Create webapp config folder
+  ansible.builtin.file:
+    path: /etc/webapp
+    state: directory        # make sure it's a folder
+    owner: root
+    group: root
+    mode: "0750"
+
+# Deploy the secret file: root can read/write, nobody else can read it
+- name: Deploy webapp secret config
+  ansible.builtin.template:
+    src: app-secret.conf.j2
+    dest: /etc/webapp/secret.conf
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true              # hide this task's details (they could contain the secret)
