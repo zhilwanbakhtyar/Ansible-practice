@@ -1,0 +1,39 @@
+---
+# A play: what to do, and where
+- name: Set up web server
+  hosts: lab            # run on every host in the "lab" group
+  become: true          # run all tasks with sudo
+
+  tasks:
+    # Task 1: refresh the package list and install nginx
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx             # package to manage
+        state: present          # make sure it's installed
+        update_cache: true      # run "apt update" first
+        cache_valid_time: 3600  # ...but skip it if updated within the last hour
+
+    # Task 2: start nginx now, and on every boot
+    - name: Make sure nginx is running and enabled
+      ansible.builtin.service:
+        name: nginx
+        state: started          # start it if it's stopped
+        enabled: true           # start at boot (like systemctl enable)
+
+    # Task 3: allow HTTP through UFW, since your firewall is on
+    - name: Allow HTTP in the firewall
+      community.general.ufw:
+        rule: allow
+        port: "80"
+        proto: tcp
+
+    # Task 4: deploy a custom home page
+    - name: Deploy home page
+      ansible.builtin.copy:
+        content: "<h1>Deployed by Ansible</h1>\n"   # text to write into the file
+        dest: /var/www/html/index.html              # where to put it on the VM
+        owner: root
+        group: root
+        mode: "0644"            # file permissions (rw-r--r--)
+
+#tesst
