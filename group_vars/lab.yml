@@ -1,0 +1,5 @@
+---
+# Variables for all hosts in the "lab" group
+#site_title: "My Ansible Lab"
+site_message: "This page was generated from a template."
+nginx_port: 80

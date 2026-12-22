@@ -1,0 +1,9 @@
+---
+- name: Set up web server
+  hosts: lab
+  become: true
+
+  roles:                  # fixed keyword: list of roles to apply, in order
+    - webserver           # role name = folder name under roles/
+
+

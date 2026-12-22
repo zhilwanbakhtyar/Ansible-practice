@@ -1,0 +1,66 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/webserver
+#
+
+# No play header and no "tasks:" line: just the list of tasks
+
+- name: Install nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Make sure nginx is running and enabled
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
+
+- name: Allow the web port in the firewall
+  community.general.ufw:
+    rule: allow
+    port: "{{ nginx_port }}"
+    proto: tcp
+
+- name: Deploy nginx site config
+  ansible.builtin.template:
+    src: nginx-site.conf.j2          # now looked up in roles/webserver/templates/
+    dest: /etc/nginx/sites-available/default
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Deploy home page
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /var/www/html/index.html
+    owner: root
+    group: root
+    mode: "0644"
+
+# LOOP: run the apt task once for each package in extra_packages
+- name: Install extra packages
+  ansible.builtin.apt:
+    name: "{{ item }}"            # current item from the loop
+    state: present
+  loop: "{{ extra_packages }}"    # the list to loop over
+
+# CONDITIONAL: only runs when the port is not 80
+- name: Note about non-standard port
+  ansible.builtin.debug:
+    msg: "nginx is on non-standard port {{ nginx_port }}"
+  when: nginx_port != 80          # no {{ }} inside when
+
+# REGISTER: run nginx -t and save the result in nginx_test
+- name: Check nginx config syntax
+  ansible.builtin.command: nginx -t
+  register: nginx_test            # variable name is your choice
+  changed_when: false             # read-only check: never report "changed"
+
+# Print what nginx -t said (nginx writes this to stderr, not stdout)
+- name: Show nginx config test result
+  ansible.builtin.debug:
+    var: nginx_test.stderr

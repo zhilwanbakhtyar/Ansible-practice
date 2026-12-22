@@ -1,0 +1,7 @@
+# Managed by Ansible - manual changes will be overwritten
+server {
+    listen {{ nginx_port }} default_server;
+    server_name _;
+    root /var/www/html;
+    index index.html;
+}

@@ -1,0 +1,16 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for roles/webserver
+# ---
+# Default values for the webserver role
+# group_vars (and other places) can override any of these
+
+nginx_port: 80
+site_title: "Welcome"
+site_message: "Default page from the webserver role."
+
+# Extra packages to install (a list: each line starting with "- " is one item)
+extra_packages:
+  - htop
+  - curl
+  - tree
