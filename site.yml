@@ -1,6 +1,6 @@
 ---
 - name: Set up web server
-  hosts: lab
+  hosts: web 
   become: true
 
   roles:                  # fixed keyword: list of roles to apply, in order
