@@ -1,0 +1,3 @@
+---
+# 9100 is the standard node_exporter port
+node_exporter_port: 9100

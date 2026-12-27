@@ -1,0 +1,7 @@
+---
+- name: set up monitoring
+  hosts: all
+  become: true 
+
+  roles:
+    - node_exporter
